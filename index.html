@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember & Grounds — Specialty Coffee</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5EFE0;
+    --parchment: #EDE3CC;
+    --coffee: #3B2314;
+    --espresso: #1C0F07;
+    --caramel: #C0813B;
+    --gold: #D4A85A;
+    --rust: #8B4513;
+    --fog: #9E8E7A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--coffee);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 4rem;
+    mix-blend-mode: multiply;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--espresso);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--coffee);
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.3s;
+    opacity: 0.7;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--caramel); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10rem 5rem 6rem 6rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 6vw, 6.5rem);
+    line-height: 0.95;
+    font-weight: 900;
+    color: var(--espresso);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--caramel);
+    display: block;
+  }
+
+  .hero-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--fog);
+    max-width: 340px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .btn-primary {
+    background: var(--espresso);
+    color: var(--cream);
+    padding: 1rem 2.5rem;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s, transform 0.2s;
+    font-weight: 500;
+  }
+
+  .btn-primary:hover { background: var(--caramel); transform: translateY(-2px); }
+
+  .btn-ghost {
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--coffee);
+    text-decoration: none;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    opacity: 0.7;
+    transition: opacity 0.3s, gap 0.3s;
+  }
+
+  .btn-ghost::after { content: '→'; transition: transform 0.3s; }
+  .btn-ghost:hover { opacity: 1; gap: 0.9rem; }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-image-wrap {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: fadeIn 1.5s 0.2s forwards;
+  }
+
+  .hero-image-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, var(--cream) 0%, transparent 30%);
+  }
+
+  .hero-img-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(20%) saturate(1.1);
+  }
+
+  /* Coffee cup SVG illustration placeholder */
+  .cup-illustration {
+    position: absolute;
+    bottom: 8%;
+    right: 8%;
+    width: 220px;
+    opacity: 0;
+    animation: fadeUp 1.2s 1.1s forwards;
+    filter: drop-shadow(0 20px 40px rgba(60,35,20,0.25));
+  }
+
+  .hero-badge {
+    position: absolute;
+    top: 35%;
+    right: 12%;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--caramel);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeIn 1s 1.3s forwards;
+    transform-origin: center;
+  }
+
+  .hero-badge-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .hero-badge-text {
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 2px;
+    opacity: 0.85;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 3rem;
+    left: 6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeIn 1s 1.5s forwards;
+  }
+
+  .hero-scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--coffee), transparent);
+    animation: scrollLine 2s 2s infinite;
+  }
+
+  .hero-scroll-text {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    color: var(--fog);
+  }
+
+  /* MARQUEE */
+  .marquee-bar {
+    background: var(--espresso);
+    color: var(--gold);
+    padding: 0.9rem 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    padding: 0 3rem;
+    opacity: 0.85;
+    flex-shrink: 0;
+  }
+
+  .marquee-dot {
+    font-style: normal;
+    color: var(--caramel);
+  }
+
+  /* ABOUT */
+  .about {
+    padding: 10rem 6rem;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 8rem;
+    align-items: center;
+    position: relative;
+  }
+
+  .about::before {
+    content: 'SINCE\A1997';
+    white-space: pre;
+    font-family: 'Playfair Display', serif;
+    font-size: 9rem;
+    font-weight: 900;
+    color: var(--parchment);
+    position: absolute;
+    right: 5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    line-height: 0.85;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .about-visual {
+    position: relative;
+    z-index: 1;
+  }
+
+  .about-img-frame {
+    aspect-ratio: 3/4;
+    background: var(--parchment);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-img-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--caramel);
+    margin: 1rem;
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  .about-img-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--fog);
+    padding: 3rem;
+    text-align: center;
+    background: linear-gradient(135deg, #E8DCC6 0%, #D4C5A9 100%);
+  }
+
+  .beans-svg {
+    position: absolute;
+    bottom: -1.5rem;
+    right: -1.5rem;
+    width: 80px;
+    opacity: 0.6;
+  }
+
+  .about-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    font-weight: 500;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .section-tag::before {
+    content: '';
+    display: block;
+    width: 2rem;
+    height: 1px;
+    background: var(--caramel);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--espresso);
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--caramel);
+  }
+
+  .about-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    line-height: 1.8;
+    color: var(--fog);
+    margin-bottom: 2rem;
+  }
+
+  .about-stats {
+    display: flex;
+    gap: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--parchment);
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--espresso);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--fog);
+    margin-top: 0.3rem;
+  }
+
+  /* MENU */
+  .menu {
+    background: var(--espresso);
+    padding: 8rem 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .menu::before {
+    content: '';
+    position: absolute;
+    top: -10rem;
+    right: -10rem;
+    width: 40rem;
+    height: 40rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(192,129,59,0.15) 0%, transparent 70%);
+  }
+
+  .menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 5rem;
+  }
+
+  .menu .section-tag { color: var(--gold); }
+  .menu .section-tag::before { background: var(--gold); }
+  .menu .section-title { color: var(--cream); }
+  .menu .section-title em { color: var(--gold); }
+
+  .menu-link {
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .menu-link:hover { opacity: 1; }
+  .menu-link::after { content: '→'; }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .menu-item {
+    background: rgba(28,15,7,0.8);
+    padding: 3rem 2.5rem;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .menu-item:hover { background: rgba(192,129,59,0.15); }
+
+  .menu-item-icon {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .menu-item-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+
+  .menu-item-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: rgba(245,239,224,0.5);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .menu-item-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--gold);
+    font-weight: 400;
+  }
+
+  .menu-item-tag {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--caramel);
+    color: var(--cream);
+    padding: 0.3rem 0.7rem;
+    font-weight: 500;
+  }
+
+  /* EXPERIENCE */
+  .experience {
+    padding: 10rem 6rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .exp-content {}
+
+  .exp-list {
+    list-style: none;
+    margin-top: 2.5rem;
+  }
+
+  .exp-list li {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 1.5rem;
+    padding: 1.8rem 0;
+    border-bottom: 1px solid var(--parchment);
+    align-items: start;
+  }
+
+  .exp-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    color: var(--caramel);
+    font-style: italic;
+    padding-top: 0.2rem;
+  }
+
+  .exp-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--espresso);
+    margin-bottom: 0.4rem;
+  }
+
+  .exp-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--fog);
+    line-height: 1.6;
+  }
+
+  .exp-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1rem;
+    position: relative;
+  }
+
+  .exp-photo {
+    background: var(--parchment);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .exp-photo:nth-child(1) {
+    grid-column: 1 / -1;
+    aspect-ratio: 16/9;
+  }
+
+  .exp-photo:nth-child(2),
+  .exp-photo:nth-child(3) {
+    aspect-ratio: 1;
+  }
+
+  .exp-photo-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--fog);
+    font-size: 0.9rem;
+    background: linear-gradient(135deg, #E8DCC6 0%, #D0BC97 100%);
+  }
+
+  .exp-photo:nth-child(2) .exp-photo-inner {
+    background: linear-gradient(135deg, #D4C5A9 0%, #C0AE8A 100%);
+  }
+
+  .exp-photo:nth-child(3) .exp-photo-inner {
+    background: linear-gradient(135deg, #C8B89A 0%, #B8A075 100%);
+  }
+
+  /* HOURS / LOCATION */
+  .info {
+    background: var(--parchment);
+    padding: 6rem;
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .info-divider {
+    background: rgba(59,35,20,0.15);
+    align-self: stretch;
+  }
+
+  .info-block {}
+
+  .info-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    font-weight: 500;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .info-label::before {
+    content: '';
+    width: 1.5rem;
+    height: 1px;
+    background: var(--caramel);
+  }
+
+  .info-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--espresso);
+    margin-bottom: 1rem;
+  }
+
+  .info-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: var(--coffee);
+  }
+
+  .hours-row {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(59,35,20,0.1);
+    padding: 0.4rem 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--coffee);
+  }
+
+  .hours-row span:first-child { font-weight: 400; }
+  .hours-row span:last-child { font-weight: 300; color: var(--fog); }
+
+  /* CTA BANNER */
+  .cta-banner {
+    background: var(--caramel);
+    padding: 6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-banner::before {
+    content: '☕';
+    position: absolute;
+    font-size: 20rem;
+    opacity: 0.07;
+    right: -3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .cta-text .section-tag { color: rgba(245,239,224,0.7); }
+  .cta-text .section-tag::before { background: rgba(245,239,224,0.5); }
+
+  .cta-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3vw, 3rem);
+    font-weight: 900;
+    color: var(--cream);
+    line-height: 1.1;
+  }
+
+  .btn-light {
+    background: var(--cream);
+    color: var(--espresso);
+    padding: 1.1rem 2.8rem;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s, transform 0.2s;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .btn-light:hover { background: var(--espresso); color: var(--cream); transform: translateY(-2px); }
+
+  /* FOOTER */
+  footer {
+    background: var(--espresso);
+    padding: 4rem 6rem 2rem;
+  }
+
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 2rem;
+  }
+
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--cream);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-brand span {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 400;
+    margin-top: 0.3rem;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 4rem;
+  }
+
+  .footer-col h4 {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+    font-weight: 500;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .footer-col ul a {
+    text-decoration: none;
+    color: rgba(245,239,224,0.5);
+    font-size: 0.85rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    transition: color 0.3s;
+  }
+
+  .footer-col ul a:hover { color: var(--cream); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: rgba(245,239,224,0.3);
+    letter-spacing: 0.1em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  @keyframes scrollLine {
+    0%   { opacity: 1; transform: scaleY(1); }
+    100% { opacity: 0; transform: scaleY(0) translateY(30px); }
+  }
+
+  @keyframes rotateBadge {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 2rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 8rem 2rem 4rem; }
+    .hero-right { height: 60vw; }
+    .hero-scroll { display: none; }
+    .about { grid-template-columns: 1fr; padding: 5rem 2rem; gap: 3rem; }
+    .about::before { display: none; }
+    .menu { padding: 5rem 2rem; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .experience { grid-template-columns: 1fr; padding: 5rem 2rem; }
+    .info { grid-template-columns: 1fr; padding: 4rem 2rem; gap: 2rem; }
+    .info-divider { display: none; }
+    .cta-banner { flex-direction: column; gap: 2rem; padding: 4rem 2rem; }
+    footer { padding: 3rem 2rem 2rem; }
+    .footer-top { flex-direction: column; gap: 2rem; }
+    .footer-links { flex-wrap: wrap; gap: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Ember & Grounds</div>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Specialty Coffee · Roasted Daily</p>
+    <h1 class="hero-title">
+      Craft in<br>
+      <em>every cup.</em>
+    </h1>
+    <p class="hero-desc">Where single-origin beans meet old-world ritual. A place to slow down, breathe deep, and taste something true.</p>
+    <div class="hero-cta">
+      <a href="#menu" class="btn-primary">Explore Menu</a>
+      <a href="#about" class="btn-ghost">Our Story</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-image-wrap">
+      <!-- Illustrated coffee scene using CSS/SVG -->
+      <svg viewBox="0 0 700 900" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+        <defs>
+          <radialGradient id="bg" cx="50%" cy="60%" r="70%">
+            <stop offset="0%" stop-color="#D4B896"/>
+            <stop offset="100%" stop-color="#8B6344"/>
+          </radialGradient>
+          <radialGradient id="liquid" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#4A2510"/>
+            <stop offset="100%" stop-color="#1C0F07"/>
+          </radialGradient>
+          <filter id="blur4">
+            <feGaussianBlur stdDeviation="4"/>
+          </filter>
+        </defs>
+        <!-- Background wash -->
+        <rect width="700" height="900" fill="url(#bg)"/>
+        <rect width="700" height="900" fill="#8B6344" opacity="0.3"/>
+
+        <!-- Table surface -->
+        <ellipse cx="350" cy="720" rx="280" ry="60" fill="#5C3D20" opacity="0.4" filter="url(#blur4)"/>
+        <rect x="60" y="680" width="580" height="220" rx="4" fill="#6B4426"/>
+        <rect x="60" y="680" width="580" height="8" rx="2" fill="#8B5A32"/>
+
+        <!-- Saucer -->
+        <ellipse cx="350" cy="660" rx="130" ry="22" fill="#C9A87C"/>
+        <ellipse cx="350" cy="658" rx="120" ry="18" fill="#D4B896"/>
+        <ellipse cx="350" cy="656" rx="105" ry="14" fill="#C2A060"/>
+
+        <!-- Cup body shadow -->
+        <ellipse cx="352" cy="655" rx="82" ry="12" fill="#3B2314" opacity="0.3" filter="url(#blur4)"/>
+
+        <!-- Cup body -->
+        <path d="M268 570 Q268 540 350 540 Q432 540 432 570 L420 650 Q420 665 350 665 Q280 665 280 650 Z" fill="#E8D5B5"/>
+        <path d="M272 574 Q272 546 350 546 Q428 546 428 574 L417 648 Q417 661 350 661 Q283 661 283 648 Z" fill="url(#liquid)"/>
+
+        <!-- Coffee surface ripple -->
+        <ellipse cx="350" cy="576" rx="75" ry="14" fill="#2A1208"/>
+        <ellipse cx="350" cy="574" rx="70" ry="11" fill="#3B1C0A"/>
+        <ellipse cx="344" cy="572" rx="40" ry="6" fill="#4A2510" opacity="0.6"/>
+
+        <!-- Latte art -->
+        <path d="M330 568 Q340 558 360 564 Q370 572 355 576 Q345 580 330 568" fill="none" stroke="#C9A87C" stroke-width="1.5" opacity="0.7"/>
+        <path d="M340 565 Q350 557 363 562" fill="none" stroke="#C9A87C" stroke-width="1" opacity="0.5"/>
+
+        <!-- Cup handle -->
+        <path d="M430 590 Q465 590 465 620 Q465 650 430 650" fill="none" stroke="#D4B896" stroke-width="16" stroke-linecap="round"/>
+        <path d="M430 590 Q458 590 458 620 Q458 650 430 650" fill="none" stroke="#C2A060" stroke-width="10" stroke-linecap="round"/>
+
+        <!-- Cup rim highlight -->
+        <path d="M272 570 Q272 560 350 560 Q428 560 428 570" fill="none" stroke="#EDD9B4" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+
+        <!-- Steam -->
+        <path d="M310 535 Q305 510 315 490 Q325 470 318 450" fill="none" stroke="#F5EFE0" stroke-width="2.5" stroke-linecap="round" opacity="0">
+          <animate attributeName="opacity" values="0;0.4;0" dur="3s" repeatCount="indefinite"/>
+          <animate attributeName="d" values="M310 535 Q305 510 315 490 Q325 470 318 450;M310 535 Q318 508 308 488 Q298 468 306 448;M310 535 Q305 510 315 490 Q325 470 318 450" dur="3s" repeatCount="indefinite"/>
+        </path>
+        <path d="M350 530 Q345 505 355 485 Q365 465 358 445" fill="none" stroke="#F5EFE0" stroke-width="2.5" stroke-linecap="round" opacity="0">
+          <animate attributeName="opacity" values="0;0.35;0" dur="3.5s" begin="0.5s" repeatCount="indefinite"/>
+        </path>
+        <path d="M390 535 Q385 510 395 490 Q405 470 398 450" fill="none" stroke="#F5EFE0" stroke-width="2" stroke-linecap="round" opacity="0">
+          <animate attributeName="opacity" values="0;0.3;0" dur="4s" begin="1s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- Notebook -->
+        <rect x="120" y="650" width="140" height="100" rx="3" fill="#2C1F14" transform="rotate(-8, 190, 700)"/>
+        <rect x="124" y="654" width="136" height="96" rx="2" fill="#3D2B1A" transform="rotate(-8, 190, 700)"/>
+        <line x1="138" y1="672" x2="248" y2="666" stroke="#5C4232" stroke-width="1.5" transform="rotate(-8, 190, 700)"/>
+        <line x1="138" y1="683" x2="248" y2="677" stroke="#5C4232" stroke-width="1.5" transform="rotate(-8, 190, 700)"/>
+        <line x1="138" y1="694" x2="248" y2="688" stroke="#5C4232" stroke-width="1.5" transform="rotate(-8, 190, 700)"/>
+        <rect x="120" y="650" width="8" height="100" rx="2" fill="#8B5A32" transform="rotate(-8, 190, 700)"/>
+
+        <!-- Small spoon -->
+        <ellipse cx="490" cy="668" rx="14" ry="7" fill="#C9A87C" transform="rotate(25, 490, 668)"/>
+        <rect x="496" y="640" width="5" height="42" rx="2.5" fill="#C9A87C" transform="rotate(25, 496, 660)"/>
+
+        <!-- Atmospheric bokeh circles -->
+        <circle cx="100" cy="200" r="60" fill="#C9A87C" opacity="0.12"/>
+        <circle cx="600" cy="150" r="80" fill="#8B5A32" opacity="0.1"/>
+        <circle cx="550" cy="400" r="45" fill="#D4A85A" opacity="0.08"/>
+        <circle cx="150" cy="500" r="35" fill="#C9A87C" opacity="0.08"/>
+
+        <!-- Top texture overlay -->
+        <rect width="700" height="900" fill="url(#bg)" opacity="0.15"/>
+      </svg>
+    </div>
+
+    <!-- Year badge -->
+    <div class="hero-badge">
+      <span class="hero-badge-year">1997</span>
+      <span class="hero-badge-text">Est.</span>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span class="hero-scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <span class="marquee-item">Single-Origin Espresso <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Ethically Sourced Beans <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">House-Made Syrups <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Daily Fresh Roast <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Cold Brew Reserve <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Seasonal Blends <span class="marquee-dot">✦</span></span>
+    <!-- Duplicate for seamless loop -->
+    <span class="marquee-item">Single-Origin Espresso <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Ethically Sourced Beans <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">House-Made Syrups <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Daily Fresh Roast <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Cold Brew Reserve <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Seasonal Blends <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-visual">
+    <div class="about-img-frame">
+      <div class="about-img-inner">
+        <svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs>
+            <radialGradient id="abg" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#D4B896"/>
+              <stop offset="100%" stop-color="#8B6344"/>
+            </radialGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#abg)"/>
+          <!-- Roaster illustration -->
+          <rect x="80" y="200" width="140" height="100" rx="8" fill="#3B2314"/>
+          <rect x="90" y="210" width="120" height="80" rx="5" fill="#2C1A0E"/>
+          <circle cx="150" cy="250" r="30" fill="#1C0F07"/>
+          <circle cx="150" cy="250" r="22" fill="#4A2510"/>
+          <circle cx="150" cy="250" r="14" fill="#8B4513" opacity="0.7"/>
+          <!-- Drum -->
+          <rect x="70" y="230" width="20" height="40" rx="10" fill="#5C3D20"/>
+          <rect x="210" y="230" width="20" height="40" rx="10" fill="#5C3D20"/>
+          <!-- Legs -->
+          <rect x="100" y="295" width="12" height="40" rx="4" fill="#3B2314"/>
+          <rect x="188" y="295" width="12" height="40" rx="4" fill="#3B2314"/>
+          <!-- Steam from roaster -->
+          <path d="M130 200 Q125 180 133 165" fill="none" stroke="#D4B896" stroke-width="2" opacity="0.4"/>
+          <path d="M150 198 Q145 175 153 158" fill="none" stroke="#D4B896" stroke-width="2" opacity="0.4"/>
+          <path d="M170 200 Q168 178 175 163" fill="none" stroke="#D4B896" stroke-width="2" opacity="0.4"/>
+          <!-- Beans scattered -->
+          <ellipse cx="60" cy="340" rx="10" ry="6" fill="#3B2314" transform="rotate(-15,60,340)"/>
+          <path d="M55 340 Q60 334 65 340" fill="none" stroke="#5C3D20" stroke-width="1"/>
+          <ellipse cx="240" cy="350" rx="10" ry="6" fill="#2C1A0E" transform="rotate(20,240,350)"/>
+          <path d="M235 350 Q240 344 245 350" fill="none" stroke="#4A2510" stroke-width="1"/>
+          <ellipse cx="100" cy="360" rx="9" ry="5" fill="#4A2510" transform="rotate(5,100,360)"/>
+          <ellipse cx="200" cy="355" rx="10" ry="6" fill="#3B2314" transform="rotate(-10,200,355)"/>
+          <!-- Light rays -->
+          <line x1="150" y1="50" x2="140" y2="130" stroke="#D4A85A" stroke-width="1" opacity="0.15"/>
+          <line x1="200" y1="30" x2="185" y2="140" stroke="#D4A85A" stroke-width="1" opacity="0.1"/>
+          <!-- Overhead light fixture -->
+          <circle cx="150" cy="70" r="20" fill="#D4A85A" opacity="0.3"/>
+          <circle cx="150" cy="70" r="12" fill="#D4A85A" opacity="0.5"/>
+          <line x1="150" y1="0" x2="150" y2="50" stroke="#8B6344" stroke-width="3"/>
+        </svg>
+      </div>
+    </div>
+    <!-- Floating beans decoration -->
+    <svg class="beans-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="20" cy="25" rx="14" ry="8" fill="#3B2314" transform="rotate(-20,20,25)"/>
+      <path d="M10 24 Q20 16 30 24" fill="none" stroke="#5C3D20" stroke-width="1.5"/>
+      <ellipse cx="55" cy="55" rx="14" ry="8" fill="#1C0F07" transform="rotate(15,55,55)"/>
+      <path d="M44 54 Q55 46 66 54" fill="none" stroke="#3B2314" stroke-width="1.5"/>
+      <ellipse cx="60" cy="20" rx="10" ry="6" fill="#4A2510" transform="rotate(30,60,20)"/>
+    </svg>
+  </div>
+
+  <div class="about-content">
+    <p class="section-tag">Our Story</p>
+    <h2 class="section-title">Born from a love of <em>ritual</em></h2>
+    <p class="about-body">
+      Ember & Grounds opened its doors in 1997 with a single conviction: that a great cup of coffee isn't just a drink — it's a moment of pause in a rushing world. We source our beans directly from small-batch farms across Ethiopia, Colombia, and Sumatra, roasting in-house each morning to ensure every cup is pulled at the peak of its potential.
+    </p>
+    <p class="about-body">
+      Our baristas are trained in the craft of extraction, not just the steps of service. When you sit at one of our tables, you're surrounded by years of accumulated care.
+    </p>
+    <div class="about-stats">
+      <div>
+        <div class="stat-num">28+</div>
+        <div class="stat-label">Years Roasting</div>
+      </div>
+      <div>
+        <div class="stat-num">12</div>
+        <div class="stat-label">Origin Farms</div>
+      </div>
+      <div>
+        <div class="stat-num">3</div>
+        <div class="stat-label">Locations</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="menu-header">
+    <div>
+      <p class="section-tag">What We Pour</p>
+      <h2 class="section-title">The <em>Signature</em> Menu</h2>
+    </div>
+    <a href="#" class="menu-link">Full Menu</a>
+  </div>
+
+  <div class="menu-grid">
+    <div class="menu-item">
+      <span class="menu-item-icon">☕</span>
+      <div class="menu-item-name">The Ember Espresso</div>
+      <p class="menu-item-desc">Double ristretto pulled from our house Ethiopian blend. Notes of dark cherry, bergamot, and bitter chocolate.</p>
+      <div class="menu-item-price">₹280</div>
+      <span class="menu-item-tag">Signature</span>
+    </div>
+    <div class="menu-item">
+      <span class="menu-item-icon">🥛</span>
+      <div class="menu-item-name">Caramel Cortado</div>
+      <p class="menu-item-desc">Equal parts espresso and warm steamed milk, finished with a slow drizzle of house-made amber caramel.</p>
+      <div class="menu-item-price">₹340</div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-item-icon">🧊</span>
+      <div class="menu-item-name">Cold Brew Reserve</div>
+      <p class="menu-item-desc">48-hour steeped Sumatra cold brew. Served over hand-chipped ice. Smooth, low-acid, intoxicatingly deep.</p>
+      <div class="menu-item-price">₹380</div>
+      <span class="menu-item-tag">Reserve</span>
+    </div>
+    <div class="menu-item">
+      <span class="menu-item-icon">🌿</span>
+      <div class="menu-item-name">Matcha Latte</div>
+      <p class="menu-item-desc">Ceremonial grade matcha from Uji, whisked with oat milk and the lightest touch of raw honey.</p>
+      <div class="menu-item-price">₹360</div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-item-icon">🫖</span>
+      <div class="menu-item-name">Spiced Chai</div>
+      <p class="menu-item-desc">House-blended whole spice masala, simmered slowly in whole milk. The warmest cup you'll have all season.</p>
+      <div class="menu-item-price">₹290</div>
+      <span class="menu-item-tag">Seasonal</span>
+    </div>
+    <div class="menu-item">
+      <span class="menu-item-icon">🍂</span>
+      <div class="menu-item-name">Hazelnut Flat White</div>
+      <p class="menu-item-desc">Micro-foamed whole milk over a doppio, scented with roasted hazelnut. Velvet texture, lingering finish.</p>
+      <div class="menu-item-price">₹380</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="exp-content">
+    <p class="section-tag">The Space</p>
+    <h2 class="section-title">A room that <em>breathes</em></h2>
+    <ul class="exp-list">
+      <li>
+        <span class="exp-num">01.</span>
+        <div>
+          <div class="exp-title">Hand-Selected Interiors</div>
+          <p class="exp-text">Every table, chair, and fixture was chosen to feel like it has always been there — worn leather, raw linen, walnut grain.</p>
+        </div>
+      </li>
+      <li>
+        <span class="exp-num">02.</span>
+        <div>
+          <div class="exp-title">Curated Vinyl Soundtrack</div>
+          <p class="exp-text">No playlists. Our team handpicks the records playing each day, from Blue Note jazz to 70s folk and ambient classics.</p>
+        </div>
+      </li>
+      <li>
+        <span class="exp-num">03.</span>
+        <div>
+          <div class="exp-title">Analog Working Nooks</div>
+          <p class="exp-text">Power outlets hidden, natural light generous. Designed to encourage presence — and really good thinking.</p>
+        </div>
+      </li>
+      <li>
+        <span class="exp-num">04.</span>
+        <div>
+          <div class="exp-title">Weekend Cupping Sessions</div>
+          <p class="exp-text">Every Saturday at 10am — join our head roaster for a guided tasting of three seasonal single-origins. Free with any drink.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="exp-visual">
+    <div class="exp-photo">
+      <div class="exp-photo-inner">
+        <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <defs>
+            <linearGradient id="intg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#C8A87A"/>
+              <stop offset="100%" stop-color="#8B6344"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="220" fill="url(#intg)"/>
+          <!-- Window with light -->
+          <rect x="270" y="20" width="100" height="140" fill="#D4A85A" opacity="0.3"/>
+          <rect x="315" y="20" width="2" height="140" fill="#8B6344" opacity="0.5"/>
+          <rect x="270" y="90" width="100" height="2" fill="#8B6344" opacity="0.5"/>
+          <!-- Light beams -->
+          <polygon points="270,20 400,0 400,180 270,160" fill="#D4A85A" opacity="0.12"/>
+          <!-- Table -->
+          <rect x="40" y="130" width="180" height="8" rx="3" fill="#5C3D20"/>
+          <rect x="60" y="138" width="10" height="50" rx="3" fill="#4A2D14"/>
+          <rect x="190" y="138" width="10" height="50" rx="3" fill="#4A2D14"/>
+          <!-- Cup on table -->
+          <rect x="110" y="95" width="50" height="40" rx="4" fill="#EDD9B4"/>
+          <rect x="113" y="98" width="44" height="34" rx="3" fill="#2C1A0E"/>
+          <ellipse cx="135" cy="99" rx="21" ry="5" fill="#3B1C0A"/>
+          <!-- Chair suggestion -->
+          <rect x="20" y="100" width="70" height="8" rx="3" fill="#6B4426" opacity="0.8"/>
+          <rect x="25" y="108" width="8" height="45" rx="3" fill="#5C3D20" opacity="0.8"/>
+          <rect x="72" y="108" width="8" height="45" rx="3" fill="#5C3D20" opacity="0.8"/>
+          <!-- Plant -->
+          <rect x="340" y="150" width="12" height="50" rx="3" fill="#5C3D20"/>
+          <ellipse cx="346" cy="145" rx="25" ry="20" fill="#4A7C3F" opacity="0.6"/>
+          <ellipse cx="330" cy="155" rx="18" ry="14" fill="#5A8C4A" opacity="0.5"/>
+          <ellipse cx="362" cy="148" rx="18" ry="14" fill="#3D6B33" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="exp-photo">
+      <div class="exp-photo-inner">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect width="200" height="200" fill="#C8A878"/>
+          <!-- Vinyl record -->
+          <circle cx="100" cy="100" r="80" fill="#1C0F07"/>
+          <circle cx="100" cy="100" r="70" fill="#2C1A0E"/>
+          <circle cx="100" cy="100" r="25" fill="#D4A85A" opacity="0.8"/>
+          <circle cx="100" cy="100" r="18" fill="#8B6344"/>
+          <circle cx="100" cy="100" r="5" fill="#1C0F07"/>
+          <!-- Grooves -->
+          <circle cx="100" cy="100" r="60" fill="none" stroke="#3B2314" stroke-width="1" opacity="0.5"/>
+          <circle cx="100" cy="100" r="50" fill="none" stroke="#3B2314" stroke-width="0.5" opacity="0.4"/>
+          <circle cx="100" cy="100" r="40" fill="none" stroke="#3B2314" stroke-width="0.5" opacity="0.3"/>
+        </svg>
+      </div>
+    </div>
+    <div class="exp-photo">
+      <div class="exp-photo-inner">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect width="200" height="200" fill="#B89A6A"/>
+          <!-- Scattered beans -->
+          <g opacity="0.9">
+            <ellipse cx="50" cy="60" rx="18" ry="11" fill="#3B2314" transform="rotate(-20,50,60)"/>
+            <path d="M36 59 Q50 48 64 59" fill="none" stroke="#5C3D20" stroke-width="2"/>
+            <ellipse cx="140" cy="80" rx="18" ry="11" fill="#1C0F07" transform="rotate(15,140,80)"/>
+            <path d="M126 79 Q140 68 154 79" fill="none" stroke="#3B2314" stroke-width="2"/>
+            <ellipse cx="80" cy="140" rx="18" ry="11" fill="#4A2510" transform="rotate(30,80,140)"/>
+            <path d="M66 139 Q80 128 94 139" fill="none" stroke="#6B3D1A" stroke-width="2"/>
+            <ellipse cx="160" cy="150" rx="16" ry="10" fill="#3B2314" transform="rotate(-10,160,150)"/>
+            <path d="M148 149 Q160 140 172 149" fill="none" stroke="#5C3D20" stroke-width="2"/>
+            <ellipse cx="110" cy="50" rx="14" ry="9" fill="#2C1A0E" transform="rotate(25,110,50)"/>
+            <ellipse cx="30" cy="160" rx="16" ry="10" fill="#4A2510" transform="rotate(-30,30,160)"/>
+            <path d="M18 159 Q30 150 42 159" fill="none" stroke="#6B3D1A" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOURS / LOCATION -->
+<section class="info" id="visit">
+  <div class="info-block">
+    <p class="info-label">Find Us</p>
+    <h3 class="info-title">Location</h3>
+    <p class="info-body">
+      14, Khader Nawaz Khan Road<br>
+      Nungambakkam, Chennai<br>
+      Tamil Nadu 600 006
+    </p>
+    <br>
+    <a href="#" class="btn-primary" style="margin-top:1rem;">Get Directions →</a>
+  </div>
+
+  <div class="info-divider"></div>
+
+  <div class="info-block">
+    <p class="info-label">Opening Hours</p>
+    <h3 class="info-title">When to Visit</h3>
+    <div style="margin-top:0.5rem;">
+      <div class="hours-row"><span>Monday – Friday</span><span>7:00 am – 9:00 pm</span></div>
+      <div class="hours-row"><span>Saturday</span><span>8:00 am – 10:00 pm</span></div>
+      <div class="hours-row"><span>Sunday</span><span>8:00 am – 8:00 pm</span></div>
+      <div class="hours-row"><span>Public Holidays</span><span>9:00 am – 7:00 pm</span></div>
+    </div>
+  </div>
+
+  <div class="info-divider"></div>
+
+  <div class="info-block">
+    <p class="info-label">Get in Touch</p>
+    <h3 class="info-title">Contact</h3>
+    <p class="info-body">
+      hello@emberandgrounds.in<br>
+      +91 98400 12345<br><br>
+      For event bookings and<br>
+      wholesale enquiries, email<br>
+      trade@emberandgrounds.in
+    </p>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-banner">
+  <div class="cta-text">
+    <p class="section-tag">Join the Community</p>
+    <h2 class="cta-title">First cup, on us.<br>Come say hello.</h2>
+  </div>
+  <a href="#" class="btn-light">Claim Your First Cup</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">
+        Ember & Grounds
+        <span>Specialty Coffee · Est. 1997</span>
+      </div>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Menu</h4>
+        <ul>
+          <li><a href="#">Espresso Bar</a></li>
+          <li><a href="#">Cold Brew</a></li>
+          <li><a href="#">Tea & Alternatives</a></li>
+          <li><a href="#">Seasonal Specials</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Visit</h4>
+        <ul>
+          <li><a href="#">Nungambakkam</a></li>
+          <li><a href="#">Adyar</a></li>
+          <li><a href="#">Koramangala, Bengaluru</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>More</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Wholesale</a></li>
+          <li><a href="#">Events</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Ember & Grounds. All rights reserved.</span>
+    <span>Crafted with care in Chennai</span>
+  </div>
+</footer>
+
+</body>
+</html>
